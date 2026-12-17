@@ -153,7 +153,7 @@ def upload(url,source):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--url',default='http://127.0.0.1:8000')
+    parser.add_argument('--url',default='http://127.0.0.1:7001')
     group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--demo',action='store_true')
     group.add_argument('--directory',type=Path)

@@ -2,57 +2,36 @@
 
 用于 Android 动态性能测试。浏览器按型号、任务查看已上传的指标，支持筛选、统计、排除明细、修改数值、另存版本和生成 Excel。测试框架与网页共用同一套 /api/v3 接口。
 
-## Windows 首次部署
+## Windows 部署
 
-网页由 Node.js 独立提供，默认端口 7002。Python 后端负责上传、查询和 Excel 导出，默认端口 7001。两者可以分别安装、更新和重启。后端自动创建 SQLite 文件，DBeaver 可以随时关闭。
+安装 Node.js 24，每台电脑只需执行一次 `npm install -g pm2@6`。后端另需 uv 和 Python 3.12，前端构建需 pnpm 11.25.0。下载代码后，分别进入两个工程目录执行以下命令。
 
-下载代码后，在项目根目录打开 PowerShell。也可以将 front 和 backend 分别部署到不同电脑。
-
-```powershell
-git clone https://github.com/gaoguangahn/dynamic_report.git
-cd dynamic_report
-```
-
-后端需要 uv 和 Python 3.12。只部署后端时完成这一步即可。
+### 后端 · backend
 
 ```powershell
-cd backend
 uv sync --frozen --no-dev
-cd ..
+pm2 start
 ```
 
-前端使用 Node.js 24 和 pnpm 11.25.0。缺少 pnpm 时运行 `npm install -g pnpm@11.25.0`。也可以在开发机构建后将 front/dist 和 front/tools 复制到前端服务器，运行时只需要 Node.js。
+进程名为 report-backend，监听 0.0.0.0:7001。测试框架直接上传到此端口。健康检查地址为 http://127.0.0.1:7001/health 。
+
+### 前端 · front
 
 ```powershell
-cd front
 pnpm install --frozen-lockfile
 pnpm build
-cd ..
+pm2 start
 ```
 
-## 分开启动
+进程名为 report-front，监听 0.0.0.0:7002。浏览器打开 http://服务器IP:7002/ 。默认通过 http://127.0.0.1:7001 访问同机后端。分机部署时修改 [前端配置](front/ecosystem.config.js) 的后端地址。
 
-在项目根目录打开两个 PowerShell 窗口，各运行一条命令。把示例 IP 换成服务器实际内网 IPv4 地址。两个脚本都不带参数时默认仅本机访问。按 Ctrl+C 可单独停止对应服务。
+**两个工程都通过各自的 ecosystem.config.js 启动。** 依赖和构建已准备好时，在对应目录执行 `pm2 start` 即可。使用 `pm2 list` 查看状态。执行 `pm2 save` 保存进程列表，Windows 重启后用 `pm2 resurrect` 恢复。自动恢复需要另外配置开机任务。
 
-**窗口一运行后端**，测试框架直接上传到 7001。浏览器访问 http://192.168.1.20:7001/health 应返回 ok。
-
-```powershell
-.\backend\tools\start_windows.cmd 192.168.1.20 7001
-```
-
-**窗口二运行前端**，浏览器打开 http://192.168.1.20:7002/ 查看报告。第三个参数是后端根地址，分机部署时替换为后端电脑的实际地址。
-
-```powershell
-.\front\tools\start_windows.cmd 192.168.1.20 7002 http://192.168.1.20:7001
-```
-
-前端通过同源路径 /api/v3/ 转发请求。后端停机时网页仍可打开，查询和保存等操作需等后端恢复。前端停机不影响测试框架上传。
-
-**当前平台没有登录和写入权限控制。** Windows 防火墙只向可信使用者开放前端端口，只向前端服务器和可信测试机开放后端端口。SQLite 无需开放端口或共享文件夹。
+当前平台没有登录鉴权。请通过 Windows 防火墙只向可信用户开放 7002，只向前端服务器和可信测试机开放 7001。
 
 ## 用 DBeaver 查看 SQLite
 
-1. 启动服务后，复制后端窗口中 SQLite 后面的完整文件路径。默认文件是仓库下的 `backend\data\report_platform.sqlite`。
+1. 启动服务后，数据库默认位于仓库下的 `backend\data\report_platform.sqlite`。
 2. 在服务器的 DBeaver 中选择「新建数据库连接」→「SQLite」，浏览并选中这个已存在的文件。首次连接如提示下载驱动，按提示安装。
 3. 测试连接并完成，展开「表」。如果没有看到下列五张表，先刷新并核对路径，无需手动建表。
 
@@ -66,11 +45,7 @@ cd ..
 
 建议日常只读查询，修改报告请用网页的排除、编辑和另存为功能。避免在 DBeaver 中长时间保留未提交的写事务。
 
-需要把数据库放在仓库外时，启动命令的第三个参数填写本地绝对路径。服务账号需要目录写权限。后续启动始终使用同一路径，指定新文件会创建空库。
-
-```powershell
-.\backend\tools\start_windows.cmd 192.168.1.20 7001 "D:\ReportData\report_platform.sqlite"
-```
+如需自定义数据库路径，在 [后端配置](backend/ecosystem.config.js) 的 args 数组末尾追加 `'--db', 'D:/ReportData/report_platform.sqlite'`。指定新路径会创建空库。
 
 ## 接入测试框架
 
@@ -100,20 +75,10 @@ test_models:
 - 网页注册后即可查看任务。上传中点击“刷新数据”查看新结果。“生成报告”按当时已上传的数据和当前编辑生成 Excel，无需结束任务。需要保留排除和编辑操作时使用“保存”或“另存为”。
 - 没有设备时可在开发机安装后端依赖后，运行 `backend/.venv/Scripts/python.exe -X utf8 backend/tools/upload_report.py --demo --url http://127.0.0.1:7001`。这会向目标数据库写入合成任务，请只在测试环境使用。
 
-## 备份和更新
+## 更新与备份
 
-1. 暂停上传，正常停止后端并断开 DBeaver 连接。将数据库保存在单独的备份位置。下例在仓库根目录执行，使用自定义路径时替换源文件。
-
-```powershell
-New-Item -ItemType Directory -Force .\backups
-Copy-Item .\backend\data\report_platform.sqlite ".\backups\report-$(Get-Date -Format yyyyMMdd-HHmmss).sqlite"
-```
-
-2. 在仓库根目录运行 `git pull --ff-only`。只更新后端时在 backend 重新执行 `uv sync --frozen --no-dev`，使用原参数重启后端。只更新前端时在 front 重新安装依赖并构建，重启前端。保持 API 契约一致。数据库和备份不随 Git 提交，换电脑时单独复制数据库。
-3. 打开任务列表核对原有任务。若为空，先核对窗口中的数据库路径和测试框架上传地址。上传返回 409 时检查是否复用了已关闭的任务 ID 或重复上传了内容不同的用例。
-
-## 开发与接口
-
-开发时可在仓库根目录运行 `node front/tools/dev.mjs`，访问 http://127.0.0.1:5173 。开发入口默认使用独立的 `backend/data/demo-two-tasks.v3.sqlite`。参阅[前端说明](front/README.md)和[后端说明](backend/README.md)。
+- 备份时暂停上传，执行 `pm2 stop report-backend` 并断开 DBeaver，复制 SQLite 文件到备份目录。执行 `pm2 restart report-backend` 恢复服务。
+- 更新代码后，后端在 backend 目录执行 `uv sync --frozen --no-dev` 和 `pm2 restart report-backend`。
+- 前端在 front 目录重新安装依赖、构建并执行 `pm2 restart report-front`。单独交付页面见[前端说明](front/README.md)。
 
 接口字段见[上传与展示契约](docs/report_api_contract.md)，请求示例见[报告流程 JSON](docs/examples/report_flow_requests.json)。docs 中的早期交接和设计稿仅供追溯。

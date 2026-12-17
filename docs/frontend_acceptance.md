@@ -1,6 +1,6 @@
 # 前端首版黑盒验收记录
 
-验收日期：2026-11-17。使用 React/Vite 页面 → 开发代理 → 独立 FastAPI 服务 → backend/data/demo.sqlite，未用浏览器 mock 替代后端。后端端口18000、前端端口15173为本轮验收使用的临时端口，默认启动命令使用8000/5173。
+验收日期：2026-11-17。使用 React/Vite 页面 → 开发代理 → 独立 FastAPI 服务 → backend/data/demo.sqlite，未用浏览器 mock 替代后端。后端端口18000、前端端口15173为本轮验收使用的临时端口。
 
 ## 主流程与结果
 
@@ -24,7 +24,7 @@
 
 ## 构建和复现
 
-front 目录执行 `pnpm build`，TypeScript 和 Vite 生产构建通过。仓库根目录执行 `node front/tools/dev.mjs` 可以复现页面，依赖及演示库的准备方式见 front/README.md。
+front 目录执行 `pnpm build`，TypeScript 和 Vite 生产构建通过。当前部署方式见[项目说明](../README.md)。
 
 本轮是人工浏览器黑盒验收，不是已建立的自动浏览器测试套件。构建时发现的聚合分页返回值类型推断问题已修正，再通过构建；没有为此扩展无关测试。pnpm 11 的业务项目配置使用 pnpm-workspace.yaml；开发机缓存统一由 D:\dev\bin 命令入口指向 D:\dev\cache。
 

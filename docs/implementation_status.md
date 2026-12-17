@@ -57,7 +57,7 @@ React + TypeScript + Vite，pnpm-lock.yaml 固定依赖，前端依赖与缓存�
 
 子查询使用同一 expected_revisions，范围变化取消旧请求并清空旧分页；遇到数据修订冲突提示刷新。当前仅页面内存保留结果，不使用 IndexedDB。URL 保留版本与批次身份，不是归档筛选快照。
 
-一键启动入口为 front/tools/dev.mjs，默认连接演示库，仅监听回环地址；退出时关闭本次启动的两个进程。前端独立 dev/preview 均通过 /api 代理连接后端；生产代理部署另行配置。本轮未注册或发布云端 Site。
+当前启动方式见[项目说明](../README.md)。
 
 已完成 TypeScript 和生产构建，以及真实浏览器黑盒验收：
 
