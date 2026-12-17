@@ -180,6 +180,20 @@ def reports(request:Request,task:str):
         return repo.listing(db,task)
 
 
+@router.delete('/tasks/{task}', status_code=204)
+def delete_task(request: Request, task: str, original_id: int):
+    with request.app.state.json_store.connect(True) as db:
+        repo.delete_task(db, task, original_id)
+    return Response(status_code=204)
+
+
+@router.delete('/reports/{rid}', status_code=204)
+def delete_report(request: Request, rid: int, revision: int):
+    with request.app.state.json_store.connect(True) as db:
+        repo.delete_report(db, rid, revision)
+    return Response(status_code=204)
+
+
 @router.get('/reports/{rid}')
 def read(request:Request,rid:int):
     return service.view(request.app.state.json_store,rid)

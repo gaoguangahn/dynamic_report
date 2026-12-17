@@ -2,7 +2,7 @@
 import {show,type Metric} from './workbook';
 import type {Dataset} from './metricDatasets';
 
-export type Run={run_id:string;name:string;model_code:string;started_at:string};
+export type Run={run_id:string;name:string;model_code:string;started_at:string;device_count:number};
 export type Version={task_status:string;id:number;run_id:string;name:string;created_at:string;parent_id:number|null;revision:number;edited_count:number;excluded_count:number};
 export type Changes=Record<string,Record<string,number>>;
 export type Draft={excluded:string[];edits:Changes};
@@ -15,6 +15,14 @@ async function request<T>(path:string,body?:object,method=body?'POST':'GET'):Pro
   return res.json();
 }
 export const catalog=()=>request<Run[]>('/tasks');
+export async function removeReport(report:Version){
+  // 原始报告 ID 用来校验任务身份，防止旧窗口删除重新登记的同名任务。
+  const path=report.parent_id===null
+    ? '/tasks/'+encodeURIComponent(report.run_id)+'?original_id='+report.id
+    : '/reports/'+report.id+'?revision='+report.revision;
+  const res=await fetch(root+path,{method:'DELETE'});
+  if(!res.ok)throw Error((await res.json().catch(()=>null))?.error?.message ?? '删除失败，请刷新后重试');
+}
 export const reports=(run:string)=>request<Version[]>('/tasks/'+encodeURIComponent(run)+'/reports');
 export const excel=(id:number,revision:number)=>root+'/reports/'+id+'/excel?revision='+revision;
 export const listUrl=(run:string,model='')=>'./?'+new URLSearchParams({run,model});

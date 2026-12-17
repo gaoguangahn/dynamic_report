@@ -1,5 +1,5 @@
 """五表库连接、实时读取和报告修订，独立于旧版数据文件。"""
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import json
 from pathlib import Path
 import sqlite3
@@ -32,15 +32,32 @@ class JsonStore:
 
     def initialize(self):
         self.path.parent.mkdir(exist_ok=True, parents=True)
-        with self.connect(True) as db:
+        # SQLite 重建被引用的表时需在事务前关闭外键，仅此初始化连接使用。
+        with closing(sqlite3.connect(self.path, timeout=10)) as db, db:
+            db.execute('PRAGMA foreign_keys=OFF')
+            db.execute('BEGIN IMMEDIATE')
             version = db.execute('PRAGMA user_version').fetchone()[0]
-            if version == 4:
-                ensure_original(db)
-                return
-            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table'").fetchone():
+            if version not in (0, 4, 5) or (not version and db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table'").fetchone()):
                 raise RuntimeError('数据库结构不匹配，请指定空库或当前五表库')
-            sql = Path(__file__).with_name('migrations').joinpath('005_report_json.sql')
-            db.executescript('BEGIN IMMEDIATE;\n' + sql.read_text(encoding='utf8') + '\nPRAGMA user_version=4; COMMIT;')
+            if version < 5:
+                scripts = ['006_delete_support.sql']
+                if not version:
+                    scripts.insert(0, '005_report_json.sql')
+                # executescript 会提前提交事务，按完整 SQL 语句执行以支持触发器和失败回滚。
+                for name in scripts:
+                    statement = ''
+                    for line in (Path(__file__).with_name('migrations') / name).read_text(encoding='utf8').splitlines(True):
+                        statement += line
+                        if sqlite3.complete_statement(statement):
+                            db.execute(statement)
+                            statement = ''
+                    if statement.strip():
+                        raise RuntimeError(f'迁移脚本不完整：{name}')
+                if db.execute('PRAGMA foreign_key_check').fetchone():
+                    raise RuntimeError('报告库外键检查失败，已取消升级')
+                db.execute('PRAGMA user_version=5')
+            ensure_original(db)
 
 
 def one(db, query, *args):
@@ -126,8 +143,30 @@ def finish_task(db, task, data):
 
 
 def catalog(db):
-    return [dict(r) for r in db.execute("""SELECT id run_id,task_name name,model_code,started_at,status
+    return [dict(r) for r in db.execute("""SELECT id run_id,task_name name,model_code,started_at,status,
+        (SELECT count(*) FROM devices WHERE task_id=tasks.id) device_count
         FROM tasks ORDER BY started_at DESC""")]
+
+
+def delete_report(db, rid, revision):
+    report = one(db, 'SELECT parent_id,revision FROM reports WHERE id=?', rid)
+    if report['parent_id'] is None:
+        conflict('原始报告不能单独删除')
+    if report['revision'] != revision:
+        conflict('报告已更新，请刷新后再删除')
+    db.execute('DELETE FROM reports WHERE id=?', (rid,))
+
+
+def delete_task(db, task, original_id):
+    # 同名任务甚至重复登记的任务 ID 都不能让旧页面误删新任务。
+    original = one(db, 'SELECT id FROM reports WHERE task_id=? AND parent_id IS NULL', task)
+    if original['id'] != original_id:
+        conflict('任务已重新登记，请刷新后再删除')
+    db.execute('DELETE FROM reports WHERE task_id=?', (task,))
+    db.execute('DELETE FROM case_results WHERE device_id IN (SELECT id FROM devices WHERE task_id=?)', (task,))
+    db.execute('DELETE FROM round_results WHERE device_id IN (SELECT id FROM devices WHERE task_id=?)', (task,))
+    db.execute('DELETE FROM devices WHERE task_id=?', (task,))
+    db.execute('DELETE FROM tasks WHERE id=?', (task,))
 
 
 def listing(db, task):

@@ -173,5 +173,27 @@ class HttpAcceptance(unittest.TestCase):
         self.assertEqual(api('GET',path)['metrics'][16]['value'],72)
         self.assertEqual(len(api('GET',task+'/reports')),2)
 
+        # 删除中间版本不影响下游快照；原始报告和已更新的版本受保护。
+        grandchild=api('POST',target+'/copies',dict(draft,revision=2,name='最终版'))
+        final_path='reports/'+str(grandchild['id'])
+        api('DELETE',path+'?revision=1',None,409)
+        api('DELETE',target+'?revision=1',None,409)
+        api('DELETE',target+'?revision=2',None,204)
+        api('GET',target,None,404)
+        self.assertEqual(api('GET',final_path)['metrics'][16]['value'],80.5)
+        self.assertEqual(api('GET',task+'/reports')[0]['parent_id'],rid)
+        api('DELETE',task+f'?original_id={rid}',None,204)
+        api('GET',final_path,None,404)
+        self.assertFalse(any(t['run_id']=='demo-01' for t in api('GET','tasks')))
+
+        # 即使运行中的任务被重新注册，旧请求也不能操作新的设备或任务。
+        api('PUT',task,flow['task'])
+        replacement=api('PUT',task+'/devices/SN-01',flow['device'])['id']
+        self.assertNotEqual(device,replacement)
+        api('PUT',case,flow['case_result'],404)
+        api('DELETE',task+f'?original_id={rid}',None,409)
+        new,=api('GET',task+'/reports')
+        api('DELETE',task+'?original_id='+str(new['id']),None,204)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

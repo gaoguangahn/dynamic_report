@@ -31,4 +31,27 @@
 .report-directory main {margin:0;width:100%;min-width:0}
 .report-directory .text-link {display:inline-flex;align-items:center;gap:5px}
 .report-directory th,.report-directory td {text-align:left}
+.report-directory .report-title {flex-direction:row;align-items:center;overflow:visible}
+.report-directory .report-title h1 {overflow-wrap:anywhere}
+.task-menu {position:relative;flex:none}
+.task-menu .control {display:flex;padding:6px}
+.report-actions,.delete-task,.delete-version {display:flex;align-items:center;gap:9px}
+.task-menu .delete-task {position:absolute;top:calc(100% + 4px);right:0;z-index:10;white-space:nowrap;
+  padding:11px 15px;border:1px solid var(--line);border-radius:6px;background:white;box-shadow:0 5px 16px #152d451a;color:#b42318}
+.report-actions .delete-version {padding:6px;border:0;border-radius:4px;color:#64748b;background:transparent}
+.task-menu .delete-task:hover,.report-actions .delete-version:hover {color:#b42318;background:#fff1f0}
+.delete-dialog {margin:auto;width:min(420px,calc(100vw - 32px));padding:22px;border:1px solid var(--line);
+  color:inherit;border-radius:9px;box-shadow:0 16px 48px #14243a29;font-size:14px;overflow-wrap:anywhere}
+.delete-dialog::backdrop {background:#13294655}
+.delete-dialog h2 {font-size:17px;margin:0 0 16px}
+.delete-dialog dl {display:grid;grid-template-columns:74px 1fr;gap:7px 10px;background:#f6f8fb;padding:12px;border-radius:5px;font-size:13px}
+.delete-dialog dt {color:var(--muted)}
+.delete-dialog dd {margin:0}
+.delete-dialog p {margin:12px 0 0;line-height:1.6}
+.delete-dialog .running-warning {color:#944900}
+.delete-dialog [role=alert] {color:#b42318}
+.delete-dialog footer {display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.delete-dialog .control.confirm-delete {color:white;background:#ba2922;border-color:#ba2922}
+.delete-dialog .control.confirm-delete:hover {background:#9f201a}
+.delete-dialog button:disabled {opacity:.6;cursor:wait}
 @media(max-width:760px){.report-directory{display:block}.report-directory aside{max-height:34vh;overflow:auto}}

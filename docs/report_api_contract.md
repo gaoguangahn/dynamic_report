@@ -2,6 +2,15 @@
 
 ## 五表服务 /api/v3
 
+### 目录删除
+
+- 任务目录返回设备数 `device_count`。报告列表中 `parent_id=null` 的记录是原始报告。
+- `DELETE /tasks/{task_id}?original_id={原始报告ID}` 在一个事务内永久删除任务、设备、用例结果、轮次结果和全部报告。允许删除未结束任务，删除不停止测试端，重新登记会创建新任务。原始报告 ID 不匹配时返回 409。
+- `DELETE /reports/{id}?revision={当前修订号}` 只删除指定副本。直接子版本转挂至其上一级，保留各自的完整修改集与修订号。删除原始报告或修订号过期返回 409。
+- 两种删除成功均返回 204，无响应体。目标不存在返回 404。删除仅影响平台数据库，不删除测试机本地文件。
+
+### 上传与展示
+
 动态模型 runner 和直接启动 pytest 共用 YAML 的 `test_models.dynamic_model.analysis.enabled`、`test_models.dynamic_model.upload.enabled` 以及顶层 `execution.name`、`execution.output_dir`、`execution.rounds`。在框架 `server_config.py` 中修改 `REPORT_SERVER_URL`，默认 http://127.0.0.1:8000。
 
 runner 向每个 pytest 子进程传递同一个 `--task-id`。外部调度平台也可传入统一 ID。各设备的启动时间可以不同，任务沿用首个注册时间。相同 ID 的型号和任务名必须一致。每个设备完成增量上传和补传后提交设备完成状态。指定 ID 时调度方可统一关闭任务，runner 已内置该调用。独立 pytest 未指定 ID 时自动生成 ID，开启上传后自行结束任务。
