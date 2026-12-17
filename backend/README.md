@@ -26,4 +26,4 @@ backend\.venv\Scripts\python -X utf8 backend/tools/upload_report.py --directory 
 
 按[部署说明](../README.md)准备依赖和前端构建文件。在仓库根目录执行 `.\backend\tools\start_windows.cmd`。脚本固定使用项目虚拟环境，依次接受监听地址、端口和 SQLite 路径，默认值为 127.0.0.1、7001 和 backend/data/report_platform.sqlite。脚本显式传入 --db，优先于 REPORT_DB_PATH。
 
-启动模块通过 --web-dir 指向 front/dist，先注册 API 和 /health，再挂载静态文件。只指定编译产物目录，避免公开源码或数据文件。省略 --web-dir 时仅启动 API。
+后端只运行 API，无需安装 Node.js 或构建网页。访问 http://127.0.0.1:7001/health 检查状态，内网部署请替换为监听地址。

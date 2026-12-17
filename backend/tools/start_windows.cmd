@@ -15,8 +15,8 @@ if not exist ".venv\Scripts\python.exe" (
     exit /b 1
 )
 echo SQLite "%DB%"
-echo http://%BIND%:%PORT%/
-".venv\Scripts\python.exe" -X utf8 -m report_platform --host "%BIND%" --port "%PORT%" --db "%DB%" --web-dir "..\front\dist"
+echo http://%BIND%:%PORT%/health
+".venv\Scripts\python.exe" -X utf8 -m report_platform --host "%BIND%" --port "%PORT%" --db "%DB%"
 set "RESULT=%ERRORLEVEL%"
 popd
 exit /b %RESULT%

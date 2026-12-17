@@ -4,49 +4,55 @@
 
 ## Windows 首次部署
 
-同一台 Windows 电脑运行一个服务，网页、上传接口和 Excel 导出共用一个端口。数据保存在本机 SQLite 文件里，DBeaver 用于查看和管理数据，可以随时关闭。
+网页由 Node.js 独立提供，默认端口 7002。Python 后端负责上传、查询和 Excel 导出，默认端口 7001。两者可以分别安装、更新和重启。后端自动创建 SQLite 文件，DBeaver 可以随时关闭。
 
-准备 Git、uv、Python 3.12、Node.js 24 和 pnpm 11.25.0。已安装 Node.js 但缺少 pnpm 时，运行 `npm install -g pnpm@11.25.0`。首次安装依赖需要能访问 Python 和前端软件源。
-
-在 PowerShell 中执行，已下载仓库可直接进入项目根目录，从 `cd backend` 开始。
+下载代码后，在项目根目录打开 PowerShell。也可以将 front 和 backend 分别部署到不同电脑。
 
 ```powershell
 git clone https://github.com/gaoguangahn/dynamic_report.git
 cd dynamic_report
+```
+
+后端需要 uv 和 Python 3.12。只部署后端时完成这一步即可。
+
+```powershell
 cd backend
 uv sync --frozen --no-dev
-cd ..\front
+cd ..
+```
+
+前端使用 Node.js 24 和 pnpm 11.25.0。缺少 pnpm 时运行 `npm install -g pnpm@11.25.0`。也可以在开发机构建后将 front/dist 和 front/tools 复制到前端服务器，运行时只需要 Node.js。
+
+```powershell
+cd front
 pnpm install --frozen-lockfile
 pnpm build
 cd ..
-.\backend\tools\start_windows.cmd
 ```
 
-如果服务器上不装 Node.js 和 pnpm，可以在开发机用相同版本的代码完成前端构建，将整个 `front\dist` 复制到服务器仓库的同一位置。服务器仍需安装后端依赖。不要直接复制开发机的 .venv。
+## 分开启动
 
-## 日常启动和内网访问
+在项目根目录打开两个 PowerShell 窗口，各运行一条命令。把示例 IP 换成服务器实际内网 IPv4 地址。两个脚本都不带参数时默认仅本机访问。按 Ctrl+C 可单独停止对应服务。
 
-在项目根目录选择以下一种方式启动。保持窗口打开，按 Ctrl+C 停止。首次启动会自动创建数据库和表。
-
-- 仅本机使用时，运行 `.\backend\tools\start_windows.cmd`，打开 [报告首页](http://127.0.0.1:7001/)。
-- 其他电脑需要上传或浏览时，用 `ipconfig` 查到服务器内网 IPv4 地址，替换示例中的 IP。若已启动本机模式，先停止。
+**窗口一运行后端**，测试框架直接上传到 7001。浏览器访问 http://192.168.1.20:7001/health 应返回 ok。
 
 ```powershell
 .\backend\tools\start_windows.cmd 192.168.1.20 7001
 ```
 
-在测试机打开 `http://192.168.1.20:7001/`。绑定指定内网地址后，服务器本机也用该地址。可另开 PowerShell 检查服务，健康检查应返回 ok，新库任务列表应为 []。
+**窗口二运行前端**，浏览器打开 http://192.168.1.20:7002/ 查看报告。第三个参数是后端根地址，分机部署时替换为后端电脑的实际地址。
 
 ```powershell
-curl.exe http://192.168.1.20:7001/health
-curl.exe http://192.168.1.20:7001/api/v3/tasks
+.\front\tools\start_windows.cmd 192.168.1.20 7002 http://192.168.1.20:7001
 ```
 
-**当前平台没有登录和写入权限控制。** Windows 防火墙只向可信测试机和使用者放行此 TCP 端口，避免暴露到公网。SQLite 无需开放端口或共享文件夹。
+前端通过同源路径 /api/v3/ 转发请求。后端停机时网页仍可打开，查询和保存等操作需等后端恢复。前端停机不影响测试框架上传。
+
+**当前平台没有登录和写入权限控制。** Windows 防火墙只向可信使用者开放前端端口，只向前端服务器和可信测试机开放后端端口。SQLite 无需开放端口或共享文件夹。
 
 ## 用 DBeaver 查看 SQLite
 
-1. 启动服务后，复制窗口中 SQLite 后面的完整文件路径。默认文件是仓库下的 `backend\data\report_platform.sqlite`。
+1. 启动服务后，复制后端窗口中 SQLite 后面的完整文件路径。默认文件是仓库下的 `backend\data\report_platform.sqlite`。
 2. 在服务器的 DBeaver 中选择「新建数据库连接」→「SQLite」，浏览并选中这个已存在的文件。首次连接如提示下载驱动，按提示安装。
 3. 测试连接并完成，展开「表」。如果没有看到下列五张表，先刷新并核对路径，无需手动建表。
 
@@ -96,14 +102,14 @@ test_models:
 
 ## 备份和更新
 
-1. 暂停上传，正常停止服务并断开 DBeaver 连接。将数据库保存在单独的备份位置。下例在仓库根目录执行，使用自定义路径时替换源文件。
+1. 暂停上传，正常停止后端并断开 DBeaver 连接。将数据库保存在单独的备份位置。下例在仓库根目录执行，使用自定义路径时替换源文件。
 
 ```powershell
 New-Item -ItemType Directory -Force .\backups
 Copy-Item .\backend\data\report_platform.sqlite ".\backups\report-$(Get-Date -Format yyyyMMdd-HHmmss).sqlite"
 ```
 
-2. 在仓库根目录运行 `git pull --ff-only`，重新执行首次部署中的依赖安装和前端构建，使用原地址、端口和数据库路径启动。数据库和备份均不随 Git 提交。换电脑时需单独复制数据库。
+2. 在仓库根目录运行 `git pull --ff-only`。只更新后端时在 backend 重新执行 `uv sync --frozen --no-dev`，使用原参数重启后端。只更新前端时在 front 重新安装依赖并构建，重启前端。保持 API 契约一致。数据库和备份不随 Git 提交，换电脑时单独复制数据库。
 3. 打开任务列表核对原有任务。若为空，先核对窗口中的数据库路径和测试框架上传地址。上传返回 409 时检查是否复用了已关闭的任务 ID 或重复上传了内容不同的用例。
 
 ## 开发与接口
