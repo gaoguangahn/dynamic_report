@@ -4,7 +4,7 @@
 
 ## Windows 部署
 
-安装 Node.js 24，每台电脑只需执行一次 `npm install -g pm2@6`。后端另需 uv 和 Python 3.12，前端构建需 pnpm 11.25.0。下载代码后，分别进入两个工程目录执行以下命令。
+后端服务器需要 Python 3.12、uv 和 Node.js 24。首次使用 PM2 时执行 `npm install -g pm2@6`。前端可以在开发机单独构建。
 
 ### 后端 · backend
 
@@ -17,19 +17,16 @@ pm2 start
 
 ### 前端 · front
 
-如果已有 Nginx，推荐[直接托管静态文件](front/README.md)。完成下面的构建即可，跳过前端的 `pm2 start`。示例访问地址为 `http://服务器IP/dynamic-report/`，测试框架的 `REPORT_SERVER_URL` 相应设置为 `http://服务器IP/dynamic-report`，客户端会自动追加 /api/v3。
+在 `front` 目录使用 Node.js 24 和 pnpm 11.25.0 构建静态文件。
 
 ```powershell
 pnpm install --frozen-lockfile
 pnpm build
-pm2 start
 ```
 
-进程名为 report-front，监听 0.0.0.0:7002。浏览器打开 http://服务器IP:7002/ 。默认通过 http://127.0.0.1:7001 访问同机后端。分机部署时修改 [前端配置](front/ecosystem.config.js) 的后端地址。
+将 `front/dist/` 中的全部文件交给现有网站托管，无需启动前端进程。详见[前端构建说明](front/README.md)。
 
-**两个工程都通过各自的 ecosystem.config.js 启动。** 依赖和构建已准备好时，在对应目录执行 `pm2 start` 即可。使用 `pm2 list` 查看状态。执行 `pm2 save` 保存进程列表，Windows 重启后用 `pm2 resurrect` 恢复。自动恢复需要另外配置开机任务。
-
-当前平台没有登录鉴权。请通过 Windows 防火墙只向可信用户开放 7002，只向前端服务器和可信测试机开放 7001。
+当前平台没有登录鉴权，请限制网站和后端接口的访问范围。
 
 ## 用 DBeaver 查看 SQLite
 
@@ -81,6 +78,6 @@ test_models:
 
 - 备份时暂停上传，执行 `pm2 stop report-backend` 并断开 DBeaver，复制 SQLite 文件到备份目录。执行 `pm2 restart report-backend` 恢复服务。
 - 更新代码后，后端在 backend 目录执行 `uv sync --frozen --no-dev` 和 `pm2 restart report-backend`。
-- 前端在 front 目录重新安装依赖、构建并执行 `pm2 restart report-front`。单独交付页面见[前端说明](front/README.md)。
+- 前端更新后重新构建并替换网站中的静态文件。
 
 接口字段见[上传与展示契约](docs/report_api_contract.md)，请求示例见[报告流程 JSON](docs/examples/report_flow_requests.json)。docs 中的早期交接和设计稿仅供追溯。
