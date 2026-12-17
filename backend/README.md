@@ -22,17 +22,8 @@ backend\.venv\Scripts\python -X utf8 backend/tools/upload_report.py --directory 
 .venv/Scripts/python -m unittest discover -s tests/acceptance -v
 ```
 
-## Linux 单独部署
+## Windows 部署
 
-从 backend 目录运行，使用有权写入数据目录的普通服务账号。下面以 /srv/dynamic-report-data 为例，目录应预先授予服务账号写权限。
+按[部署说明](../README.md)准备依赖和前端构建文件。在仓库根目录执行 `.\backend\tools\start_windows.cmd`。脚本固定使用项目虚拟环境，依次接受监听地址、端口和 SQLite 路径，默认值为 127.0.0.1、7001 和 backend/data/report_platform.sqlite。脚本显式传入 --db，优先于 REPORT_DB_PATH。
 
-```bash
-uv sync --frozen --no-dev
-.venv/bin/python -m report_platform --db /srv/dynamic-report-data/report.sqlite --port 8000
-```
-
-本地入口只绑定回环地址。用 [Nginx](../front/README.md) 转发请求，使用进程管理器托管上面的启动命令。首次启动自动建表，同一实例始终使用同一数据库文件。通过 `curl -fsS http://127.0.0.1:8000/health` 检查启动状态。
-
-## 校验
-
-在 backend 目录运行 `.venv/bin/python -m unittest discover -s tests/acceptance -v`。测试启动临时服务，使用独立数据库。在 Windows 上将 .venv/bin/python 换成 .venv/Scripts/python.exe。
+启动模块通过 --web-dir 指向 front/dist，先注册 API 和 /health，再挂载静态文件。只指定编译产物目录，避免公开源码或数据文件。省略 --web-dir 时仅启动 API。
