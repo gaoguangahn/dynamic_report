@@ -17,6 +17,8 @@ pm2 start
 
 ### 前端 · front
 
+如果已有 Nginx，推荐[直接托管静态文件](front/README.md)。完成下面的构建即可，跳过前端的 `pm2 start`。示例访问地址为 `http://服务器IP/dynamic-report/`，测试框架的 `REPORT_SERVER_URL` 相应设置为 `http://服务器IP/dynamic-report`，客户端会自动追加 /api/v3。
+
 ```powershell
 pnpm install --frozen-lockfile
 pnpm build

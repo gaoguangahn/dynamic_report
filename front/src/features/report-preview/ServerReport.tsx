@@ -58,7 +58,7 @@ function ServerReport({id}:{id:number}){
     window.addEventListener('beforeunload',warn);
     return ()=>window.removeEventListener('beforeunload',warn);
   },[dirty]);
-  if(!report||!saved)return <div className="workbook"><main><a href="/">任务目录</a><p>{error||'正在加载报告…'}</p></main></div>;
+  if(!report||!saved)return <div className="workbook"><main><a href="./">任务目录</a><p>{error||'正在加载报告…'}</p></main></div>;
   const version=details(saved);
   const excluded=new Set(report.excluded);
   const edited=Object.values(report.edits).reduce((n,m)=>n+Object.keys(m).length,0);

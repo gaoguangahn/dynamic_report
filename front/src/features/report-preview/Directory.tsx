@@ -22,7 +22,7 @@ export function Directory(){
   },[current]);
   const visible=runs.filter(r=>(r.model_code+' '+r.name+' '+r.run_id).toLowerCase().includes(filter.toLowerCase()));
   return <div className="workbook"><header className="top"><strong className="product"><Activity size={19}/>动态模型报告</strong>
-    <a href="/report-preview.html" className="text-link">本地 Excel 预览</a></header>
+    <a href="./report-preview.html" className="text-link">本地 Excel 预览</a></header>
     <div className="report-directory">
       <aside><h2>任务目录</h2><input type="search" placeholder="搜索型号或任务" aria-label="搜索型号或任务" value={filter} onChange={e=>setFilter(e.target.value)}/>
         {[...new Set(visible.map(r=>r.model_code))].map(model=><details open key={model+filter}><summary>{model}</summary>

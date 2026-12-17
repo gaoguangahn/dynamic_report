@@ -73,7 +73,7 @@ function ReportPreview() {
   };
   return <div className="preview">
     <a className="skip" href="#report-content">跳到报告内容</a>
-    <header className="top"><a className="product" href="/report-preview.html"><Activity size={18} />动态模型报告</a>
+    <header className="top"><a className="product" href="./report-preview.html"><Activity size={18} />动态模型报告</a>
       <span className="preview-mark">设计预览 · 模拟数据</span>
     </header>
     <div className="workspace">

@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
     '/api': { target: env.REPORT_API_TARGET || 'http://127.0.0.1:7001', changeOrigin: true },
   };
   return {
+    // 同一份 dist 可直接发布到站点根目录或任意 Nginx 子目录。
+    base: './',
     plugins: [react()],
     build: { rolldownOptions: { input: {
       main: fileURLToPath(new URL('./index.html', import.meta.url)),
