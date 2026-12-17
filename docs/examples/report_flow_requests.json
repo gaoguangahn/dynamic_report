@@ -1,0 +1,149 @@
+{
+  "task": {
+    "id": "demo-01",
+    "task_name": "聊天场景回归",
+    "model_code": "DEMO-AN00",
+    "started_at": "2026-12-16T00:00:00Z"
+  },
+  "device": {
+    "serial": "SN-01",
+    "version_code": "11.0.0.49",
+    "environment": {
+      "brand": "DEMO"
+    }
+  },
+  "case_result": {
+    "round": 2,
+    "case_name": "test_chat",
+    "status": "passed",
+    "started_at": "2026-12-16T00:00:01Z",
+    "finished_at": "2026-12-16T00:00:58Z",
+    "action_stats": {
+      "click": 1,
+      "swipe": 3
+    },
+    "trace_result": [
+      {
+        "trace_name": "chat_AppClick.pftrace",
+        "scene": "打开会话",
+        "metric": "click_transition",
+        "success": true,
+        "data": [
+          {
+            "new_process": "com.demo.chat",
+            "new_activity": "com.demo.chat.Conversation",
+            "startup_type": "warm",
+            "response_time": 72,
+            "launching_dur": 87.2,
+            "thread_state": {
+              "running_dur_ns": 12500000
+            }
+          }
+        ]
+      }
+    ],
+    "log_result": [
+      {
+        "log_name": "actionstats_60.json",
+        "stage": "end",
+        "success": true,
+        "metrics": [
+          "parse_fluency_fling_jank"
+        ],
+        "data": {
+          "parse_fluency_fling_jank": {
+            "time": 60,
+            "data": [
+              {
+                "Comment": "FLUENCY_FLING_JANK_FRAME",
+                "Name": "com.demo.chat/.Conversation",
+                "Type": "FLING",
+                "Marks": [
+                  0,
+                  25,
+                  58,
+                  84,
+                  133,
+                  167,
+                  250,
+                  500,
+                  750,
+                  1000,
+                  1667
+                ],
+                "Counts": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "round_result": {
+    "round": 2,
+    "log_result": []
+  },
+  "device_finish": {
+    "duration_seconds": 60,
+    "case_total": 1,
+    "case_passed": 1,
+    "status": "completed"
+  },
+  "task_finish": {
+    "status": "completed",
+    "finished_at": "2026-12-16T00:01:00Z"
+  },
+  "query": {
+    "revision": 1,
+    "module": "click",
+    "view": "groups",
+    "filters": {
+      "round": [
+        2
+      ]
+    },
+    "group_by": [
+      "package"
+    ],
+    "measures": [
+      "response_ms",
+      "running_ms"
+    ],
+    "methods": [
+      "Avg"
+    ]
+  },
+  "copy": {
+    "revision": 1,
+    "excluded": [],
+    "edits": {
+      "c42.t0.click.0": {
+        "response_ms": 80.5
+      }
+    },
+    "name": "聊天场景复核"
+  },
+  "save": {
+    "revision": 1,
+    "excluded": [
+      "c42.t0.click.0"
+    ],
+    "edits": {
+      "c42.t0.click.0": {
+        "response_ms": 80.5
+      }
+    }
+  }
+}

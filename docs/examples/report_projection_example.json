@@ -1,0 +1,103 @@
+{
+  "source": {
+    "device": "SN-01",
+    "round": 2,
+    "case_name": "test_chat",
+    "action_stats": {
+      "click": 1,
+      "swipe": 3
+    },
+    "trace_result": [
+      {
+        "trace_name": "chat_AppClick.pftrace",
+        "scene": "打开会话",
+        "metric": "click_transition",
+        "success": true,
+        "data": [
+          {
+            "new_process": "com.demo.chat",
+            "new_activity": "com.demo.chat.Conversation",
+            "startup_type": "warm",
+            "response_time": 72,
+            "launching_dur": 87.2,
+            "thread_state": {
+              "running_dur_ns": 12500000
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "detail": {
+    "report_id": 17,
+    "revision": 1,
+    "module": "click",
+    "columns": [
+      {
+        "key": "response_ms",
+        "label": "点击响应",
+        "unit": "ms",
+        "editable": true
+      },
+      {
+        "key": "running_ms",
+        "label": "running_dur",
+        "unit": "ms",
+        "editable": true
+      }
+    ],
+    "rows": [
+      {
+        "row_id": "c42.t0.click.0",
+        "device": "SN-01",
+        "round": 2,
+        "case_name": "test_chat",
+        "scene": "打开会话",
+        "trace": "chat_AppClick.pftrace",
+        "package": "com.demo.chat",
+        "activity": "com.demo.chat.Conversation",
+        "type": "warm",
+        "response_ms": 72,
+        "running_ms": 12,
+        "excluded": false,
+        "changes": {}
+      }
+    ]
+  },
+  "draft": {
+    "revision": 1,
+    "excluded": [],
+    "edits": {
+      "c42.t0.click.0": {
+        "response_ms": 80.5
+      }
+    }
+  },
+  "preview": {
+    "summary": [
+      {
+        "key": "click.response.mean",
+        "scene": "应用内点击响应-Trace",
+        "label": "新窗口响应平均值(ms)",
+        "unit": "ms",
+        "value": 80.5,
+        "standard": "85/120",
+        "sample_count": 1
+      }
+    ],
+    "group": {
+      "group_by": [
+        "package"
+      ],
+      "key": [
+        "com.demo.chat"
+      ],
+      "method": "Avg",
+      "values": {
+        "response_ms": 80.5,
+        "running_ms": 12
+      },
+      "sample_count": 1
+    }
+  }
+}

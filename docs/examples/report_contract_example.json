@@ -1,0 +1,170 @@
+{
+  "notice": "Synthetic design example; not a captured device response.",
+  "run": {
+    "run_id": "run-demo-001",
+    "name": "启动性能回归",
+    "note": null,
+    "started_at": "2026-11-16T10:00:00Z",
+    "status": "running"
+  },
+  "task": {
+    "task_id": "task-demo-001",
+    "run_id": "run-demo-001",
+    "serial": "DEMO-SN",
+    "model_code": "DEMO-MODEL",
+    "version_code": "DEMO-FULL-BUILD",
+    "started_at": "2026-11-16T10:00:00Z",
+    "status": "running",
+    "environment": {
+      "brand": "DEMO",
+      "model": "DEMO-MODEL",
+      "system_version": "DEMO-FULL-BUILD",
+      "build_fingerprint": null,
+      "patch_id": null,
+      "memory": null,
+      "storage": null,
+      "tool_version": "demo",
+      "applications": [
+        {
+          "package_name": "com.example.demo",
+          "version_name": "1.0",
+          "version_code": "1"
+        }
+      ]
+    }
+  },
+  "result": {
+    "schema_version": "report.v1",
+    "task_id": "task-demo-001",
+    "case_name": "test_launch",
+    "round": 1,
+    "execution": {
+      "status": "passed",
+      "started_at": "2026-11-16T10:00:01Z",
+      "finished_at": "2026-11-16T10:00:03Z",
+      "error": null
+    },
+    "action_stats": {
+      "click": 0,
+      "swipe": 0,
+      "start_app": 1,
+      "home": 1
+    },
+    "log_result": [],
+    "trace_result": [
+      {
+        "artifact_id": "trace-demo-001",
+        "name": "launch.perfetto-trace",
+        "kind": "trace",
+        "scene": "启动示例应用",
+        "stage": "case",
+        "captured_at": "2026-11-16T10:00:01Z",
+        "coverage": {
+          "coverage_id": "coverage-demo-001",
+          "start": "2026-11-16T10:00:01Z",
+          "end": "2026-11-16T10:00:03Z",
+          "unit": "s"
+        },
+        "parser": {
+          "name": "demo-startup",
+          "version": "1"
+        },
+        "parse_status": "success",
+        "errors": [],
+        "metrics": [
+          {
+            "metric": "startup_transition",
+            "unit_map": {
+              "response_time": "ms",
+              "spend_time": "ms",
+              "thread_states": "ns"
+            },
+            "samples": [
+              {
+                "sample_key": "transition-001",
+                "values": {
+                  "new_package": "com.example.demo",
+                  "new_activity": "com.example.demo.MainActivity",
+                  "startup_type": "cold",
+                  "response_time": 200,
+                  "spend_time": 800,
+                  "thread_states": {
+                    "running_dur_ns": 1500000
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "detail_response": {
+    "schema_version": "report.v1",
+    "transform_version": "transform.v1",
+    "statistics_version": "statistics.v1",
+    "selection": {
+      "task_ids": [
+        "task-demo-001"
+      ],
+      "module": "startup",
+      "view": "detail",
+      "filters": {
+        "rounds": [
+          1
+        ]
+      },
+      "group_by": []
+    },
+    "revisions": {
+      "tasks": {
+        "task-demo-001": 2
+      },
+      "runs": {
+        "run-demo-001": 3
+      }
+    },
+    "completeness": "partial",
+    "quality_warnings": [],
+    "matched_sample_count": 1,
+    "items": [
+      {
+        "sample_id": "df232ad5b41f37cb2f005d255750745fd9247c43d53772a05866bd39c7107e7c",
+        "source": {
+          "task_id": "task-demo-001",
+          "artifact_id": "trace-demo-001",
+          "metric": "startup_transition",
+          "sample_key": "transition-001",
+          "result_id": 1
+        },
+        "dimensions": {
+          "round": 1,
+          "scene": "启动示例应用",
+          "package_name": "com.example.demo",
+          "app_version": "1",
+          "activity": "com.example.demo.MainActivity",
+          "startup_type": "cold",
+          "case_name": "test_launch"
+        },
+        "values": {
+          "response_time": 200,
+          "spend_time": 800,
+          "thread_states": {
+            "running": 1.5
+          }
+        },
+        "units": {
+          "response_time": "ms",
+          "spend_time": "ms",
+          "thread_states": "ms"
+        },
+        "quality": {
+          "status": "valid",
+          "warnings": []
+        }
+      }
+    ],
+    "next_cursor": null,
+    "has_more": false
+  }
+}

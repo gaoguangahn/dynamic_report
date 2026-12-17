@@ -1,0 +1,23 @@
+# 仅发布网页端口，后端和 SQLite 使用内部网络及持久卷。
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    volumes:
+      - report-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  front:
+    build: ./front
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${REPORT_BIND:-127.0.0.1}:${REPORT_PORT:-7001}:80"
+
+volumes:
+  report-data:

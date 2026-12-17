@@ -1,0 +1,2 @@
+# pnpm 11 的项目配置；包存储与缓存由开发机 D:\dev\bin\pnpm.cmd 统一配置。
+fetchRetries: 1

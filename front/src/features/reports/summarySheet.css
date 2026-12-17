@@ -1,0 +1,29 @@
+/* 沿用原 Excel 的蓝色表头和合并场景列，行高、文字与表格保持工作台的密度。 */
+.sheet-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 14px;
+  color: #1e293b;
+  border-bottom: 1px solid var(--line);
+}
+.sheet-heading h2 { font-size: 16px; }
+.sheet-heading span, .sheet-footnote { font-size: 12px; color: #64748b; }
+.sheet-environment { padding: 8px 14px; background: #f8fafc; }
+.sheet-metadata { display: flex; gap: 6px 24px; flex-wrap: wrap; color: #475569; }
+.sheet-metadata strong { color: #1e293b; margin-left: 4px; }
+.sheet-environment ul { margin: 5px 0 0; padding: 0; list-style: none; color: #475569; }
+.sheet-environment li { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 12px; padding-block: 2px; }
+.sheet-environment li > * { overflow-wrap: anywhere; }
+.sheet-notice, .sheet-footnote { margin: 0; padding: 7px 14px; }
+.sheet-notice { background: #eff6ff; color: #334155; font-size: 12px; }
+.summary-sheet table { min-width: 660px; }
+.summary-sheet thead th { background: #4682b4; color: #fff; border-color: #39719d; }
+.summary-sheet .sheet-scene { min-width: 145px; width: 20%; background: #f0f5fa; color: #294962; vertical-align: middle; border-right: 1px solid var(--line); }
+.summary-sheet .sheet-scene span { display: block; color: #64748b; font-size: 11px; font-weight: 400; margin-top: 3px; }
+.summary-sheet tbody + tbody tr:first-child > * { border-top: 1px solid #b7c9da; }
+.summary-sheet .sheet-standard { color: #475569; }
+.summary-sheet .sheet-value { font-weight: 600; color: #1e293b; }
+.summary-sheet .sheet-pending td:nth-last-child(-n+2) { color: #64748b; font-weight: 400; }
